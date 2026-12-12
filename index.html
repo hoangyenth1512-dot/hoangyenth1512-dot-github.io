@@ -2,157 +2,339 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hệ thống Quản lý Đại đội</title>
-  <link href="https://jsdelivr.net" rel="stylesheet">
-  <link href="https://cloudflare.com" rel="stylesheet">
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://jsdelivr.net"></script>
   <style>
     :root { --army-dark: #0f3d2e; --army-main: #1b5e20; --army-gold: #f59e0b; --bg-gray: #f1f5f9; }
-    body { background-color: var(--bg-gray); font-family: 'Segoe UI', Roboto, Arial, sans-serif; font-size: 14px; padding-bottom: 40px; overflow-x: hidden; }
-    .army-banner { background: linear-gradient(135deg, #0b3b24 0%, #1b5e20 50%, #0f3d2e 100%); color: #fff; padding: 14px 10px; border-bottom: 3px solid var(--army-gold); text-align: center; }
-    .army-banner h1 { font-size: 1.1rem; font-weight: 800; color: #fde047; text-transform: uppercase; margin: 0; text-shadow: 1px 1px 3px rgba(0,0,0,0.6); }
-    .army-banner p { font-size: 0.85rem; font-weight: 600; margin: 4px 0 0; color: #e2e8f0; }
-    .top-bar { background: #09291e; color: #cbd5e1; padding: 8px 12px; font-size: 0.78rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .nav-grid { background: var(--army-dark); padding: 10px 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    @media (min-width: 768px) { .nav-grid { grid-template-columns: repeat(7, 1fr); padding: 12px 20px; } }
-    .nav-item-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 10px; padding: 8px 4px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; }
-    .nav-item-btn i { font-size: 1.2rem; margin-bottom: 4px; }
-    .nav-item-btn span { font-size: 0.73rem; font-weight: 600; line-height: 1.15; }
-    .nav-item-btn.active { background: var(--army-gold); color: #0f172a; border-color: #fef08a; }
-    .section-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); padding: 14px; margin-top: 14px; }
-    .stat-box { border-radius: 10px; padding: 12px; color: #fff; }
-    .stat-box h3 { font-size: 1.5rem; font-weight: 800; margin: 0; }
-    .stat-box p { margin: 0; font-size: 0.78rem; opacity: 0.9; }
-    .table-responsive { border-radius: 8px; border: 1px solid #e2e8f0; }
-    .table th { background-color: #f8fafc; font-weight: 700; white-space: nowrap; font-size: 0.8rem; }
-    .table td { vertical-align: middle; font-size: 0.82rem; white-space: nowrap; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background-color: var(--bg-gray); color: #1e293b; font-size: 14px; }
+    .army-banner { background: linear-gradient(135deg, #0b3b24 0%, #1b5e20 50%, #0f3d2e 100%); color: #fff; padding: 16px; text-align: center; border-bottom: 3px solid var(--army-gold); }
+    .army-banner h1 { font-size: 1.3rem; font-weight: 800; color: #fde047; text-transform: uppercase; letter-spacing: 0.5px; }
+    .army-banner p { font-size: 0.85rem; margin-top: 4px; color: #e2e8f0; }
+    
+    /* Khung đăng nhập */
+    #loginSection { max-width: 400px; margin: 40px auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border-top: 4px solid var(--army-main); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    .form-control { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    .form-control:focus { outline: none; border-color: var(--army-main); box-shadow: 0 0 0 2px rgba(27,94,32,0.15); }
+    .btn { display: inline-block; padding: 10px 16px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; transition: 0.2s; }
+    .btn-primary { background: var(--army-main); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--army-dark); }
+    .btn-sm { padding: 6px 12px; font-size: 13px; width: auto; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-gold { background: var(--army-gold); color: #0f172a; }
+
+    /* Giao diện chính */
+    #mainApp { display: none; padding-bottom: 40px; }
+    .top-bar { background: #09291e; color: #cbd5e1; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .nav-tabs { display: flex; background: var(--army-dark); overflow-x: auto; padding: 8px 12px; gap: 8px; }
+    .nav-btn { background: rgba(255,255,255,0.1); color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; white-space: nowrap; font-weight: 600; }
+    .nav-btn.active { background: var(--army-gold); color: #0f172a; }
+    
+    .container { max-width: 1100px; margin: 16px auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--army-main); text-transform: uppercase; }
+    
+    /* Thống kê */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-box { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: #fff; padding: 14px; border-radius: 8px; text-align: center; }
+    .stat-box h3 { font-size: 1.6rem; margin-bottom: 4px; color: #fde047; }
+    
+    /* Bảng dữ liệu */
+    .filter-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-row input, .filter-row select { flex: 1; min-width: 150px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; white-space: nowrap; }
+    tr:hover { background: #f1f5f9; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    .badge-dang { background: #fee2e2; color: #b91c1c; }
+    .badge-doan { background: #dbeafe; color: #1d4ed8; }
+
+    /* Modal thêm mới */
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; padding: 12px; }
+    .modal-content { background: #fff; width: 100%; max-width: 480px; border-radius: 10px; padding: 20px; max-height: 90vh; overflow-y: auto; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
-    #loadingOverlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); z-index: 9999; display: none; align-items: center; justify-content: center; color: #fff; flex-direction: column; }
   </style>
 </head>
 <body>
 
-  <div id="loadingOverlay">
-    <div class="spinner-border text-warning mb-2"></div>
-    <div id="loadingText">Đang đồng bộ Google Sheets...</div>
+  <div class="army-banner">
+    <h1>HỆ THỐNG QUẢN LÝ ĐẠI ĐỘI</h1>
+    <p>Phần mềm quản lý quân số, tư tưởng và công tác đơn vị</p>
   </div>
 
   <!-- MÀN HÌNH ĐĂNG NHẬP -->
-  <div id="loginScreen" class="container mt-5" style="max-width: 400px;">
-    <div class="card shadow border-0 rounded-4 overflow-hidden">
-      <div class="army-banner py-4">
-        <i class="fa-solid fa-star text-warning fs-2 mb-2"></i>
-        <h1>HỆ THỐNG QUẢN LÝ ĐẠI ĐỘI</h1>
-        <p>Đăng nhập để truy cập dữ liệu</p>
+  <div id="loginSection">
+    <h3 style="text-align:center; margin-bottom:16px; color:#0f3d2e;">ĐĂNG NHẬP HỆ THỐNG</h3>
+    <div class="form-group">
+      <label>Tài khoản</label>
+      <input type="text" id="username" class="form-control" value="admin">
+    </div>
+    <div class="form-group">
+      <label>Mật khẩu</label>
+      <input type="password" id="password" class="form-control" value="123456">
+    </div>
+    <button type="button" class="btn btn-primary" onclick="handleLogin()">ĐĂNG NHẬP</button>
+    <p style="font-size:12px; color:#64748b; text-align:center; margin-top:12px;">Mặc định: admin / 123456</p>
+  </div>
+
+  <!-- GIAO DIỆN CHÍNH -->
+  <div id="mainApp">
+    <div class="top-bar">
+      <span>Xin chào, <strong>Cán bộ quản lý</strong></span>
+      <button class="btn btn-sm btn-danger" onclick="handleLogout()">Đăng xuất</button>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-btn active" onclick="switchTab('tabTongQuan', this)">1. Tổng quan</button>
+      <button class="nav-btn" onclick="switchTab('tabQuanSo', this)">2. Hồ sơ Quân nhân</button>
+      <button class="nav-btn" onclick="switchTab('tabCauHinh', this)">3. Kết nối Google Sheets</button>
+    </div>
+
+    <div class="container">
+      <!-- TAB 1: TỔNG QUAN -->
+      <div id="tabTongQuan" class="tab-pane active">
+        <div class="stats-grid">
+          <div class="stat-box"><h3 id="statTotal">0</h3><p>Tổng quân số</p></div>
+          <div class="stat-box"><h3 id="statDang">0</h3><p>Đảng viên</p></div>
+          <div class="stat-box"><h3 id="statDoan">0</h3><p>Đoàn viên</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Thông báo & Nhắc việc trong ngày</span></div>
+          <p style="line-height:1.6; color:#475569;">• Duy trì nghiêm chế độ trực ban, trực chiến.<br>• Cập nhật biến động quân số trước 16h30 hằng ngày.<br>• Kiểm tra kết nối Google Sheets ở Tab 3 để đồng bộ dữ liệu trực tuyến.</p>
+        </div>
       </div>
-      <div class="card-body p-4">
-        <div class="mb-3">
-          <label class="form-label fw-bold">Tài khoản</label>
-          <input type="text" id="loginUser" class="form-control" value="admin">
+
+      <!-- TAB 2: QUẢN LÝ QUÂN SỐ -->
+      <div id="tabQuanSo" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Danh sách Quân nhân</span>
+            <div>
+              <button class="btn btn-sm btn-primary" style="width:auto;" onclick="openModal()">+ Thêm quân nhân</button>
+              <button class="btn btn-sm btn-gold" onclick="loadData()">Làm mới</button>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <input type="text" id="searchInput" class="form-control" placeholder="Tìm họ tên, cấp bậc, chức vụ..." onkeyup="renderTable()">
+            <select id="filterDonVi" class="form-control" onchange="renderTable()">
+              <option value="">-- Tất cả Đơn vị --</option>
+              <option value="Chỉ huy Đại đội">Chỉ huy Đại đội</option>
+              <option value="Trung đội 1">Trung đội 1</option>
+              <option value="Trung đội 2">Trung đội 2</option>
+              <option value="Trung đội 3">Trung đội 3</option>
+            </select>
+            <select id="filterChinhTri" class="form-control" onchange="renderTable()">
+              <option value="">-- Đảng / Đoàn --</option>
+              <option value="Đảng viên">Đảng viên</option>
+              <option value="Đoàn viên">Đoàn viên</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Họ và tên</th>
+                  <th>Cấp bậc</th>
+                  <th>Chức vụ</th>
+                  <th>Đơn vị</th>
+                  <th>Đảng/Đoàn</th>
+                  <th>Quê quán</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="mb-3">
-          <label class="form-label fw-bold">Mật khẩu</label>
-          <input type="password" id="loginPass" class="form-control" value="123456">
+      </div>
+
+      <!-- TAB 3: CẤU HÌNH GOOGLE SHEETS -->
+      <div id="tabCauHinh" class="tab-pane">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Cấu hình kết nối Google Apps Script</span></div>
+          <div class="form-group">
+            <label>Đường dẫn Web App URL (Google Apps Script):</label>
+            <input type="text" id="scriptUrl" class="form-control" placeholder="Dán link https://google.com... vào đây">
+          </div>
+          <button class="btn btn-primary" style="width:auto;" onclick="saveScriptUrl()">Lưu cấu hình & Đồng bộ</button>
+          <p id="syncStatus" style="margin-top:10px; font-weight:600; color:#1b5e20;"></p>
         </div>
-        <button onclick="handleLogin()" class="btn btn-success w-100 fw-bold py-2">ĐĂNG NHẬP</button>
-        <div class="text-center mt-2"><small class="text-muted">Mặc định: admin / 123456</small></div>
       </div>
     </div>
   </div>
 
-  <!-- ỨNG DỤNG CHÍNH -->
-  <div id="mainApp" style="display: none;">
-    <div class="army-banner">
-      <h1>HỆ THỐNG QUẢN LÝ TÌNH HÌNH ĐẠI ĐỘI</h1>
-      <p id="unitDisplay">ĐẠI ĐỘI HL8 - TIỂU ĐOÀN 2 - LỮ ĐOÀN 7</p>
-    </div>
-
-    <div class="top-bar">
-      <div>
-        <i class="fa-solid fa-user-shield text-warning me-1"></i>
-        <strong id="currentUserDisplay">admin</strong>
-        <span class="badge bg-warning text-dark ms-1" id="connectionBadge">Chưa nối API</span>
+  <!-- MODAL THÊM QUÂN NHÂN -->
+  <div id="addModal" class="modal">
+    <div class="modal-content">
+      <h3 style="margin-bottom:14px; color:#0f3d2e;">THÊM QUÂN NHÂN MỚI</h3>
+      <div class="form-group"><label>Họ và tên *</label><input type="text" id="inpTen" class="form-control"></div>
+      <div class="form-group"><label>Cấp bậc</label><input type="text" id="inpCapBac" class="form-control" placeholder="VD: Trung úy, Binh nhất..."></div>
+      <div class="form-group"><label>Chức vụ</label><input type="text" id="inpChucVu" class="form-control" placeholder="VD: Tiểu đội trưởng..."></div>
+      <div class="form-group">
+        <label>Đơn vị</label>
+        <select id="inpDonVi" class="form-control">
+          <option value="Chỉ huy Đại đội">Chỉ huy Đại đội</option>
+          <option value="Trung đội 1">Trung đội 1</option>
+          <option value="Trung đội 2">Trung đội 2</option>
+          <option value="Trung đội 3">Trung đội 3</option>
+        </select>
       </div>
-      <div class="d-flex align-items-center gap-2">
-        <span id="currentDateDisplay"></span>
-        <button onclick="logout()" class="btn btn-sm btn-outline-warning py-0 px-2" style="font-size: 0.75rem;">Thoát</button>
+      <div class="form-group">
+        <label>Đảng / Đoàn</label>
+        <select id="inpChinhTri" class="form-control">
+          <option value="Đoàn viên">Đoàn viên</option>
+          <option value="Đảng viên">Đảng viên</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Quê quán</label><input type="text" id="inpQue" class="form-control"></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button type="button" class="btn btn-sm" style="background:#cbd5e1;" onclick="closeModal()">Hủy</button>
+        <button type="button" class="btn btn-sm btn-primary" style="width:auto;" onclick="addSoldier()">Lưu thông tin</button>
       </div>
     </div>
+  </div>
 
-    <!-- MENU -->
-    <div class="nav-grid">
-      <div class="nav-item-btn active" onclick="switchTab('tab-tongquan', this)"><i class="fa-solid fa-house"></i><span>Tổng quan</span></div>
-      <div class="nav-item-btn" onclick="switchTab('tab-quannhan', this)"><i class="fa-solid fa-users"></i><span>Quản lý quân nhân</span></div>
-      <div class="nav-item-btn" onclick="switchTab('tab-tutuong', this)"><i class="fa-solid fa-heart-pulse"></i><span>Nắm bắt tư tưởng</span></div>
-      <div class="nav-item-btn" onclick="switchTab('tab-quanso', this)"><i class="fa-solid fa-calendar-check"></i><span>Phép / Tranh thủ / Viện</span></div>
-      <div class="nav-item-btn" onclick="switchTab('tab-bieudo', this)"><i class="fa-solid fa-chart-pie"></i><span>Biểu đồ</span></div>
-      <div class="nav-item-btn" onclick="switchTab('tab-baocao', this)"><i class="fa-solid fa-file-excel"></i><span>Xuất Excel</span></div>
-      <div class="nav-item-btn" onclick="switchTab('tab-caidat', this)"><i class="fa-solid fa-gear"></i><span>Cài đặt API</span></div>
-    </div>
+  <script>
+    let soldiers = JSON.parse(localStorage.getItem('dd_soldiers')) || [
+      { id: 1, ten: 'Nguyễn Văn An', capBac: 'Đại úy', chucVu: 'Đại đội trưởng', donVi: 'Chỉ huy Đại đội', chinhTri: 'Đảng viên', que: 'Hà Nội' },
+      { id: 2, ten: 'Trần Minh Bình', capBac: 'Thượng úy', chucVu: 'Chính trị viên', donVi: 'Chỉ huy Đại đội', chinhTri: 'Đảng viên', que: 'Nam Định' },
+      { id: 3, ten: 'Lê Hoàng Cường', capBac: 'Trung sĩ', chucVu: 'Tiểu đội trưởng', donVi: 'Trung đội 1', chinhTri: 'Đoàn viên', que: 'Thanh Hóa' }
+    ];
 
-    <div class="container-fluid px-2 px-md-4">
+    function handleLogin() {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value.trim();
+      if (u === 'admin' && p === '123456') {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        document.getElementById('scriptUrl').value = localStorage.getItem('dd_script_url') || '';
+        loadData();
+      } else {
+        alert('Sai tài khoản hoặc mật khẩu! (Mặc định: admin / 123456)');
+      }
+    }
 
-      <!-- TAB 1: TỔNG QUAN -->
-      <div id="tab-tongquan" class="tab-pane active">
-        <div class="row g-2 mt-2">
-          <div class="col-6 col-md-3"><div class="stat-box" style="background: #15803d;"><p>Tổng quân số</p><h3 id="statTotalQN">0</h3></div></div>
-          <div class="col-6 col-md-3"><div class="stat-box" style="background: #0284c7;"><p>Có mặt tại đơn vị</p><h3 id="statPresentQN">0</h3></div></div>
-          <div class="col-6 col-md-3"><div class="stat-box" style="background: #d97706;"><p>Phép / Tranh thủ / Viện</p><h3 id="statAbsentQN">0</h3></div></div>
-          <div class="col-6 col-md-3"><div class="stat-box" style="background: #dc2626;"><p>Tư tưởng cần lưu ý</p><h3 id="statAlertTT">0</h3></div></div>
-        </div>
+    function handleLogout() {
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('loginSection').style.display = 'block';
+    }
 
-        <div class="section-card">
-          <h6 class="fw-bold text-success mb-2"><i class="fa-solid fa-bell me-1"></i> Quân nhân đang vắng (Phép, Tranh thủ, Đi viện)</h6>
-          <div class="table-responsive">
-            <table class="table table-hover mb-0">
-              <thead><tr><th>Họ và tên</th><th>Đơn vị</th><th>Hình thức</th><th>Từ ngày</th><th>Đến ngày</th><th>Lý do</th></tr></thead>
-              <tbody id="overviewAbsentTable"></tbody>
-            </table>
-          </div>
-        </div>
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
 
-        <div class="section-card">
-          <h6 class="fw-bold text-danger mb-2"><i class="fa-solid fa-triangle-exclamation me-1"></i> Diễn biến tư tưởng mới nhất</h6>
-          <div class="table-responsive">
-            <table class="table table-hover mb-0">
-              <thead><tr><th>Ngày</th><th>Họ và tên</th><th>Đơn vị</th><th>Phân loại</th><th>Nội dung</th></tr></thead>
-              <tbody id="overviewTTTable"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+    function updateStats() {
+      document.getElementById('statTotal').innerText = soldiers.length;
+      document.getElementById('statDang').innerText = soldiers.filter(s => s.chinhTri === 'Đảng viên').length;
+      document.getElementById('statDoan').innerText = soldiers.filter(s => s.chinhTri === 'Đoàn viên').length;
+    }
 
-      <!-- TAB 2: QUẢN LÝ QUÂN NHÂN -->
-      <div id="tab-quannhan" class="tab-pane">
-        <div class="section-card">
-          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-            <h6 class="fw-bold text-success m-0">HỒ SƠ QUÂN NHÂN</h6>
-            <div class="d-flex gap-2">
-              <button class="btn btn-success btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalAddQN">+ Thêm quân nhân</button>
-              <button class="btn btn-outline-secondary btn-sm" onclick="fetchAllData()">Làm mới</button>
-            </div>
-          </div>
-          <div class="row g-2 mb-3">
-            <div class="col-12 col-md-6"><input type="text" id="searchQN" class="form-control form-control-sm" placeholder="Tìm họ tên, cấp bậc, chức vụ..." onkeyup="renderQNTable()"></div>
-            <div class="col-6 col-md-3">
-              <select id="filterDonViQN" class="form-select form-select-sm" onchange="renderQNTable()">
-                <option value="">-- Tất cả Trung đội --</option>
-                <option value="Chỉ huy Đại đội">Chỉ huy Đại đội</option>
-                <option value="Trung đội 1">Trung đội 1</option>
-                <option value="Trung đội 2">Trung đội 2</option>
-                <option value="Trung đội 3">Trung đội 3</option>
-              </select>
-            </div>
-            <div class="col-6 col-md-3">
-              <select id="filterChinhTriQN" class="form-select form-select-sm" onchange="renderQNTable()">
-                <option value="">-- Đảng / Đoàn --</option>
-                <option value="Đảng viên">Đảng viên</option>
-                <option value="Đoàn viên">Đoàn viên</option>
-              </select>
-            </div>
-          </div>
-          <div class="table-responsive">
-            <table class="table table-bordered table-hover mb-0">
+    function renderTable() {
+      const kw = document.getElementById('searchInput').value.toLowerCase();
+      const dv = document.getElementById('filterDonVi').value;
+      const ct = document.getElementById('filterChinhTri').value;
+
+      const filtered = soldiers.filter(s => {
+        const matchKw = s.ten.toLowerCase().includes(kw) || s.capBac.toLowerCase().includes(kw) || s.chucVu.toLowerCase().includes(kw);
+        const matchDv = !dv || s.donVi === dv;
+        const matchCt = !ct || s.chinhTri === ct;
+        return matchKw && matchDv && matchCt;
+      });
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = filtered.map((s, idx) => 
+        '<tr>' +
+          '<td>' + (idx + 1) + '</td>' +
+          '<td><strong>' + s.ten + '</strong></td>' +
+          '<td>' + s.capBac + '</td>' +
+          '<td>' + s.chucVu + '</td>' +
+          '<td>' + s.donVi + '</td>' +
+          '<td><span class="badge ' + (s.chinhTri === 'Đảng viên' ? 'badge-dang' : 'badge-doan') + '">' + s.chinhTri + '</span></td>' +
+          '<td>' + s.que + '</td>' +
+          '<td><button class="btn btn-sm btn-danger" style="padding:3px 8px; font-size:11px;" onclick="deleteSoldier(' + s.id + ')">Xóa</button></td>' +
+        '</tr>'
+      ).join('');
+      updateStats();
+    }
+
+    function openModal() { document.getElementById('addModal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('addModal').style.display = 'none'; }
+
+    function addSoldier() {
+      const ten = document.getElementById('inpTen').value.trim();
+      if (!ten) return alert('Vui lòng nhập họ tên!');
+      const newItem = {
+        id: Date.now(),
+        ten: ten,
+        capBac: document.getElementById('inpCapBac').value.trim(),
+        chucVu: document.getElementById('inpChucVu').value.trim(),
+        donVi: document.getElementById('inpDonVi').value,
+        chinhTri: document.getElementById('inpChinhTri').value,
+        que: document.getElementById('inpQue').value.trim()
+      };
+      soldiers.push(newItem);
+      localStorage.setItem('dd_soldiers', JSON.stringify(soldiers));
+      syncToGoogleSheet('add', newItem);
+      closeModal();
+      renderTable();
+      document.getElementById('inpTen').value = '';
+    }
+
+    function deleteSoldier(id) {
+      if (!confirm('Bạn có chắc muốn xóa quân nhân này?')) return;
+      soldiers = soldiers.filter(s => s.id !== id);
+      localStorage.setItem('dd_soldiers', JSON.stringify(soldiers));
+      renderTable();
+    }
+
+    function saveScriptUrl() {
+      const url = document.getElementById('scriptUrl').value.trim();
+      localStorage.setItem('dd_script_url', url);
+      document.getElementById('syncStatus').innerText = 'Đã lưu đường dẫn! Đang tải dữ liệu...';
+      loadData();
+    }
+
+    function loadData() {
+      renderTable();
+      const url = localStorage.getItem('dd_script_url');
+      if (!url) return;
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (Array.isArray(data) && data.length > 0) {
+            soldiers = data;
+            localStorage.setItem('dd_soldiers', JSON.stringify(soldiers));
+            renderTable();
+            document.getElementById('syncStatus').innerText = 'Đồng bộ thành công từ Google Sheets!';
+          }
+        })
+        .catch(() => {
+          document.getElementById('syncStatus').innerText = 'Đang dùng dữ liệu lưu tạm trên máy (Kiểm tra lại link Script nếu cần).';
+        });
+    }
+
+    function syncToGoogleSheet(action, payload) {
+      const url = localStorage.getItem('dd_script_url');
+      if (!url) return;
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, data: payload })
+      });
+    }
+  </script>
+</body>
+</html>
