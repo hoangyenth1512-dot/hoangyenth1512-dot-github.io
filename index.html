@@ -295,3 +295,177 @@
       { id: 3, ten: 'Lê Hoàng Cường', ns: '2005-03-15', cb: 'Binh nhất', cv: 'Chiến sĩ', dv: 'Trung đội 1', dt: 'Kinh', tg: 'Không', td: '12/12', ct: 'Đoàn viên', que: 'Thanh Hóa' }
     ];
     let dbKS = JSON.parse(localStorage.getItem('ks_data')) || [
+      { id: 101, ngay: '2026-12-12', ten: 'Lê Hoàng Cường', dv: 'Trung đội 1', mucDo: 'An tâm, phấn khởi', noiDung: 'Chấp hành nghiêm kỷ luật, tích cực huấn luyện', bienPhap: 'Tiếp tục phát huy' }
+    ];
+
+    function init() {
+      const d = new Date();
+      const days = ['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+      document.getElementById('curDate').innerText = days[d.getDay()] + ', ' + d.toLocaleDateString('vi-VN');
+      document.getElementById('ksNgay').valueAsDate = d;
+      if (localStorage.getItem('cfg_title')) document.getElementById('sysTitle').innerText = localStorage.getItem('cfg_title');
+      if (localStorage.getItem('cfg_unit')) document.getElementById('sysUnit').innerText = localStorage.getItem('cfg_unit');
+      document.getElementById('cfgTitle').value = document.getElementById('sysTitle').innerText;
+      document.getElementById('cfgUnit').value = document.getElementById('sysUnit').innerText;
+      document.getElementById('cfgUrl').value = localStorage.getItem('cfg_url') || '';
+      refreshAll();
+    }
+
+    function login() {
+      if (document.getElementById('uName').value.trim() === 'admin' && document.getElementById('uPass').value.trim() === '123456') {
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        init();
+      } else {
+        alert('Sai tài khoản hoặc mật khẩu!');
+      }
+    }
+
+    function logout() {
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('loginBox').style.display = 'block';
+    }
+
+    function openTab(id, el) {
+      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.m-item').forEach(m => m.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      el.classList.add('active');
+    }
+
+    function refreshAll() {
+      renderQN();
+      renderKS();
+      let optHtml = '';
+      dbQN.forEach(function(q) {
+        optHtml += '<option value="' + q.id + '">' + q.ten + ' (' + q.cb + ' - ' + q.dv + ')</option>';
+      });
+      document.getElementById('ksQN').innerHTML = optHtml;
+      const url = localStorage.getItem('cfg_url');
+      document.getElementById('gsBadge').innerText = url ? '● Đã gắn link Google Sheets' : '● Lưu trữ trên trình duyệt';
+    }
+
+    function renderQN() {
+      const kw = document.getElementById('qSearch').value.toLowerCase();
+      const dv = document.getElementById('qFilterDV').value;
+      const list = dbQN.filter(function(q) {
+        return (!dv || q.dv === dv) && (q.ten.toLowerCase().includes(kw) || q.cb.toLowerCase().includes(kw) || q.cv.toLowerCase().includes(kw) || q.que.toLowerCase().includes(kw));
+      });
+      let html = '';
+      list.forEach(function(q, i) {
+        html += '<tr><td>' + (i + 1) + '</td><td><strong>' + q.ten + '</strong></td><td>' + (q.ns || '') + '</td><td>' + q.cb + '</td><td>' + q.cv + '</td><td>' + q.dv + '</td><td>' + q.dt + '</td><td>' + q.tg + '</td><td>' + q.td + '</td><td>' + q.ct + '</td><td>' + q.que + '</td><td><button class="btn btn-sm btn-red" onclick="delQN(' + q.id + ')">Xóa</button></td></tr>';
+      });
+      document.getElementById('tbQN').innerHTML = html;
+      document.getElementById('stTotal').innerText = dbQN.length;
+    }
+
+    function showAddQN() { document.getElementById('mAddQN').style.display = 'flex'; }
+    function closeAddQN() { document.getElementById('mAddQN').style.display = 'none'; }
+
+    function saveQN() {
+      const ten = document.getElementById('fTen').value.trim();
+      if (!ten) return alert('Vui lòng nhập họ và tên!');
+      const item = {
+        id: Date.now(), ten: ten, ns: document.getElementById('fNgaySinh').value,
+        cb: document.getElementById('fCapBac').value, cv: document.getElementById('fChucVu').value,
+        dv: document.getElementById('fDonVi').value, dt: document.getElementById('fDanToc').value,
+        tg: document.getElementById('fTonGiao').value, td: document.getElementById('fTrinhDo').value,
+        ct: document.getElementById('fChinhTri').value, que: document.getElementById('fQue').value
+      };
+      dbQN.push(item);
+      localStorage.setItem('qn_data', JSON.stringify(dbQN));
+      postGS({ type: 'qn', data: item });
+      closeAddQN();
+      refreshAll();
+    }
+
+    function delQN(id) {
+      if (confirm('Xóa quân nhân này?')) {
+        dbQN = dbQN.filter(function(x) { return x.id !== id; });
+        localStorage.setItem('qn_data', JSON.stringify(dbQN));
+        refreshAll();
+      }
+    }
+
+    function addKS() {
+      const qnId = document.getElementById('ksQN').value;
+      const qn = dbQN.find(function(x) { return x.id == qnId; });
+      if (!qn) return alert('Chưa có quân nhân!');
+      const item = {
+        id: Date.now(), ngay: document.getElementById('ksNgay').value, ten: qn.ten, dv: qn.dv,
+        mucDo: document.getElementById('ksMucDo').value, noiDung: document.getElementById('ksNoiDung').value,
+        bienPhap: document.getElementById('ksBienPhap').value
+      };
+      dbKS.unshift(item);
+      localStorage.setItem('ks_data', JSON.stringify(dbKS));
+      postGS({ type: 'ks', data: item });
+      document.getElementById('ksNoiDung').value = '';
+      document.getElementById('ksBienPhap').value = '';
+      alert('Đã lưu phiếu khảo sát tư tưởng!');
+      renderKS();
+    }
+
+    function renderKS() {
+      let thHtml = '';
+      dbKS.forEach(function(k) {
+        let bClass = k.mucDo.includes('An tâm') ? 'b-tot' : (k.mucDo.includes('Bình thường') ? 'b-bt' : (k.mucDo.includes('băn khoăn') ? 'b-lo' : 'b-db'));
+        thHtml += '<tr><td>' + k.ngay + '</td><td><strong>' + k.ten + '</strong></td><td>' + k.dv + '</td><td><span class="badge ' + bClass + '">' + k.mucDo + '</span></td><td>' + k.noiDung + '</td><td>' + k.bienPhap + '</td><td><button class="btn btn-sm btn-red" onclick="delKS(' + k.id + ')">Xóa</button></td></tr>';
+      });
+      document.getElementById('tbTongHop').innerHTML = thHtml;
+
+      const cAnTam = dbKS.filter(function(x) { return x.mucDo.includes('An tâm') || x.mucDo.includes('Bình thường'); }).length;
+      const cBanKhoan = dbKS.filter(function(x) { return x.mucDo.includes('băn khoăn'); }).length;
+      const cDacBiet = dbKS.filter(function(x) { return x.mucDo.includes('đặc biệt'); }).length;
+      document.getElementById('stAnTam').innerText = cAnTam;
+      document.getElementById('stBanKhoan').innerText = cBanKhoan;
+      document.getElementById('stDacBiet').innerText = cDacBiet;
+
+      const dvs = ['Chỉ huy Đại đội', 'Trung đội 1', 'Trung đội 2', 'Trung đội 3'];
+      let tkHtml = '';
+      dvs.forEach(function(d) {
+        const qs = dbQN.filter(function(x) { return x.dv === d; }).length;
+        const ks = dbKS.filter(function(x) { return x.dv === d; });
+        const c1 = ks.filter(function(x) { return x.mucDo.includes('An tâm'); }).length;
+        const c2 = ks.filter(function(x) { return x.mucDo.includes('Bình thường'); }).length;
+        const c3 = ks.filter(function(x) { return x.mucDo.includes('băn khoăn'); }).length;
+        const c4 = ks.filter(function(x) { return x.mucDo.includes('đặc biệt'); }).length;
+        tkHtml += '<tr><td><strong>' + d + '</strong></td><td>' + qs + '</td><td>' + c1 + '</td><td>' + c2 + '</td><td>' + c3 + '</td><td>' + c4 + '</td></tr>';
+      });
+      document.getElementById('tbThongKe').innerHTML = tkHtml;
+
+      const tot = dbKS.length || 1;
+      const levels = [
+        { name: 'An tâm, phấn khởi', count: dbKS.filter(function(x) { return x.mucDo.includes('An tâm'); }).length, color: '#198754' },
+        { name: 'Bình thường', count: dbKS.filter(function(x) { return x.mucDo.includes('Bình thường'); }).length, color: '#0d6efd' },
+        { name: 'Có băn khoăn, lo lắng', count: cBanKhoan, color: '#f59e0b' },
+        { name: 'Cần quan tâm đặc biệt', count: cDacBiet, color: '#dc2626' }
+      ];
+      let bdHtml = '';
+      levels.forEach(function(l) {
+        const pct = Math.round((l.count / tot) * 100);
+        bdHtml += '<div class="bar-wrap"><div class="bar-label"><span>' + l.name + '</span><span>' + l.count + ' phiếu (' + pct + '%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%; background:' + l.color + ';"></div></div></div>';
+      });
+      document.getElementById('chartBox').innerHTML = bdHtml;
+    }
+
+    function delKS(id) {
+      if (confirm('Xóa phiếu này?')) {
+        dbKS = dbKS.filter(function(x) { return x.id !== id; });
+        localStorage.setItem('ks_data', JSON.stringify(dbKS));
+        renderKS();
+      }
+    }
+
+    function exportExcel() {
+      let csv = '\uFEFFSTT,Họ và tên,Ngày sinh,Cấp bậc,Chức vụ,Đơn vị,Dân tộc,Tôn giáo,Trình độ,Đảng/Đoàn,Quê quán\n';
+      dbQN.forEach(function(q, i) {
+        csv += (i + 1) + ',"' + q.ten + '","' + (q.ns || '') + '","' + q.cb + '","' + q.cv + '","' + q.dv + '","' + q.dt + '","' + q.tg + '","' + q.td + '","' + q.ct + '","' + q.que + '"\n';
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Danh_sach_Quan_nhan.csv';
+      a.click();
+    }
+
+    function saveCfg() {
